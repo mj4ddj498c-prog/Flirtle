@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flirtle</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 560px;
+      background: white;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.2rem;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: #64748b;
+      font-size: 1rem;
+    }
+
+    .prompt-card {
+      margin: 32px 0 24px;
+      padding: 24px;
+      background: #eef6ff;
+      border-radius: 18px;
+      border: 2px solid #bfdbfe;
+    }
+
+    .prompt-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #1d4ed8;
+      margin-bottom: 12px;
+      font-weight: bold;
+    }
+
+    .prompt-text {
+      font-size: 1.35rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .answer-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .answer-button {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid #dbe3ef;
+      background: white;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .answer-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #2563eb;
+      background: #f8fbff;
+    }
+
+    .answer-button:disabled {
+      cursor: not-allowed;
+    }
+
+    .answer-button.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .answer-button.incorrect {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .result-message {
+      min-height: 28px;
+      margin-bottom: 18px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .game-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    .next-button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 999px;
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .next-button:hover {
+      background: #1d4ed8;
+    }
+
+    @media (max-width: 480px) {
+      .game-container {
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .prompt-text {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-container">
+    <div class="logo">😄</div>
+    <h1>Flirtle</h1>
+    <p class="subtitle">Complete the wholesome pickup line.</p>
+
+    <section class="prompt-card">
+      <div class="prompt-label">Complete the line</div>
+      <p class="prompt-text" id="promptText">Loading...</p>
+    </section>
+
+    <section class="answer-grid" id="answerGrid"></section>
+
+    <div class="result-message" id="resultMessage"></div>
+
+    <footer class="game-footer">
+      <span id="scoreText">Score: 0 / 0</span>
+      <button class="next-button" id="nextButton">Next Line</button>
+    </footer>
+  </main>
+
+  <script>
+    const jokes = [
+      {
+        prompt: "Are you from Tennessee?",
+        correctAnswer: "Because you’re the only 10 I see.",
+        incorrectAnswers: [
+          "Because your accent sounds friendly.",
+          "Because you belong in the South.",
+          "Because you remind me of Nashville."
+        ]
+      },
+      {
+        prompt: "Is your last name Campbell?",
+        correctAnswer: "Because you’re mmm, mmm good!",
+        incorrectAnswers: [
+          "Because you warm my heart.",
+          "Because you belong in my pantry.",
+          "Because you’re soup-er nice."
+        ]
+      },
+      {
+        prompt: "Feel my shirt. Know what it’s made of?",
+        correctAnswer: "Boyfriend material.",
+        incorrectAnswers: [
+          "Cotton and confidence.",
+          "Mostly good decisions.",
+          "Wrinkle-resistant fabric."
+        ]
+      },
+      {
+        prompt: "Is your name Google?",
+        correctAnswer: "Because you have everything I’ve been searching for.",
+        incorrectAnswers: [
+          "Because you know all the answers.",
+          "Because you load instantly.",
+          "Because you improve my results."
+        ]
+      },
+      {
+        prompt: "If you were a vegetable,",
+        correctAnswer: "you’d be a cute-cumber.",
+        incorrectAnswers: [
+          "you’d be a sweet potato.",
+          "you’d be a fine-apple.",
+          "you’d be a smiling carrot."
+        ]
+      },
+      {
+        prompt: "Anyone who says Disneyland is the happiest place on Earth",
+        correctAnswer: "has clearly never stood next to you.",
+        incorrectAnswers: [
+          "must have skipped Main Street.",
+          "has never eaten churros there.",
+          "probably forgot about fireworks night."
+        ]
+      },
+      {
+        prompt: "I think there’s something wrong with my phone.",
+        correctAnswer: "Your number’s not in it.",
+        incorrectAnswers: [
+          "The battery keeps draining.",
+          "It stopped sending texts.",
+          "The screen cracked yesterday."
+        ]
+      },
+      {
+        prompt: "I’m learning important dates in history.",
+        correctAnswer: "Want to be one of them?",
+        incorrectAnswers: [
+          "Can you recommend one?",
+          "Which century would you pick?",
+          "History is harder than I expected."
+        ]
+      },
+      {
+        prompt: "I bet my phone number is better than yours.",
+        correctAnswer: "Want to test that theory?",
+        incorrectAnswers: [
+          "Mine has repeating digits.",
+          "It’s easier to memorize.",
+          "I got lucky choosing it."
+        ]
+      },
+      {
+        prompt: "I lost my phone.",
+        correctAnswer: "Can you call it so I can find it?",
+        incorrectAnswers: [
+          "I think I left it at home.",
+          "Have you seen it anywhere?",
+          "It disappeared after lunch."
+        ]
+      },
+      {
+        prompt: "Are you a keyboard?",
+        correctAnswer: "Because you’re just my type.",
+        incorrectAnswers: [
+          "Because you make everything click.",
+          "Because you light up my screen.",
+          "Because you’re easy to work with."
+        ]
+      },
+      {
+        prompt: "Are you Wi-Fi?",
+        correctAnswer: "Because I’m feeling a connection.",
+        incorrectAnswers: [
+          "Because you keep dropping signals.",
+          "Because everyone wants access to you.",
+          "Because you work better near windows."
+        ]
+      },
+      {
+        prompt: "Are you a magician?",
+        correctAnswer: "Because whenever I look at you, everyone else disappears.",
+        incorrectAnswers: [
+          "Because you always surprise people.",
+          "Because you must know card tricks.",
+          "Because your timing is impressive."
+        ]
+      },
+      {
+        prompt: "Do you play soccer?",
+        correctAnswer: "Because you’re a keeper.",
+        incorrectAnswers: [
+          "Because you move quickly on your feet.",
+          "Because you belong on a team.",
+          "Because you seem very competitive."
+        ]
+      },
+      {
+        prompt: "Are you a parking ticket?",
+        correctAnswer: "Because you’ve got “fine” written all over you.",
+        incorrectAnswers: [
+          "Because you stopped me in my tracks.",
+          "Because I didn’t see you coming.",
+          "Because you caught my attention immediately."
+        ]
+      },
+      {
+        prompt: "Are you made of copper and tellurium?",
+        correctAnswer: "Because you’re Cu-Te.",
+        incorrectAnswers: [
+          "Because science finally makes sense.",
+          "Because you belong in a laboratory.",
+          "Because you have great chemistry."
+        ]
+      },
+      {
+        prompt: "Are you a campfire?",
+        correctAnswer: "Because you’re making me want s’more.",
+        incorrectAnswers: [
+          "Because you light up the night.",
+          "Because people gather around you.",
+          "Because you seem outdoorsy."
+        ]
+      },
+      {
+        prompt: "Do you like raisins?",
+        correctAnswer: "How do you feel about a date?",
+        incorrectAnswers: [
+          "What about dried apricots?",
+          "Grapes are pretty underrated too.",
+          "Have you tried trail mix?"
+        ]
+      },
+      {
+        prompt: "Are you an artist?",
+        correctAnswer: "Because you just drew me in.",
+        incorrectAnswers: [
+          "Because you seem creative.",
+          "Because you color my world.",
+          "Because you belong in a museum."
+        ]
+      },
+      {
+        prompt: "Are you a star?",
+        correctAnswer: "Because your smile lights up the room.",
+        incorrectAnswers: [
+          "Because everyone notices you.",
+          "Because you shine after dark.",
+          "Because you belong in the sky."
+        ]
+      }
+    ];
+
+    const correctResponses = [
+      "I will call you Luke Skywalker, Flirtle Jedi.",
+      "Smooth as a fresh shave.",
+      "The Better Flirting Bureau just rated that a AAA.",
+      "Certified smooth operator.",
+      "That line had Hall of Fame energy.",
+      "Flirtle approves this message.",
+      "That answer had main-character confidence.",
+      "Cupid just gave you a standing ovation.",
+      "Excellent form. Strong rizz fundamentals.",
+      "That was smoother than a jazz playlist.",
+      "You may now teach Intro to Flirting 101.",
+      "That answer sparkled.",
+      "Congratulations. You selected maximum charm.",
+      "Even the rom-com writers are impressed.",
+      "Green answer. Green lights. Great success.",
+      "You navigated that line like a pro.",
+      "Flirtle analytics confirm elite performance.",
+      "That line landed smoother than a Disney ending."
+    ];
+
+    const incorrectResponses = [
+      "Not quite. Think Hulk, and go green next time.",
+      "Dr. Flirtle recommends the green answer for optimal results.",
+      "Cupid cannot give his thumbs up.",
+      "That line may have worked in the 1900's...but not now.",
+      "Cupid is reviewing your selection choices.",
+      "Close... but the green answer had better chemistry.",
+      "That answer belongs in the friend zone.",
+      "Swing and a miss. The green answer was smoother.",
+      "Respectfully... that was not the move.",
+      "That one had confidence. Just not accuracy.",
+      "Flirtle coaching tip: green is your friend.",
+      "That answer was bold. Incorrect, but bold.",
+      "Even Hallmark wouldn’t use that line.",
+      "That one needs a rewrite before Valentine’s Day.",
+      "Not terrible. Just romantically inefficient.",
+      "The green answer had stronger game fundamentals.",
+      "Yellow card. Excessive cheesiness without results.",
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    const promptText = document.getElementById("promptText");
+    const answerGrid = document.getElementById("answerGrid");
+    const resultMessage = document.getElementById("resultMessage");
+    const scoreText = document.getElementById("scoreText");
+    const nextButton = document.getElementById("nextButton");
+
+    function shuffleArray(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function loadQuestion() {
+      hasAnswered = false;
+      resultMessage.textContent = "";
+      answerGrid.innerHTML = "";
+
+      const currentQuestion = jokes[currentQuestionIndex];
+      promptText.textContent = currentQuestion.prompt;
+
+      const allAnswers = shuffleArray([
+        currentQuestion.correctAnswer,
+        ...currentQuestion.incorrectAnswers
+      ]);
+
+      allAnswers.forEach(function(answer) {
+        const button = document.createElement("button");
+        button.classList.add("answer-button");
+        button.textContent = answer;
+
+        button.addEventListener("click", function() {
+          checkAnswer(button, answer, currentQuestion.correctAnswer);
+        });
+
+        answerGrid.appendChild(button);
+      });
+
+      updateScore();
+    }
+
+    function checkAnswer(selectedButton, selectedAnswer, correctAnswer) {
+      if (hasAnswered) {
+        return;
+      }
+
+      hasAnswered = true;
+
+      const buttons = document.querySelectorAll(".answer-button");
+      buttons.forEach(function(button) {
+        button.disabled = true;
+
+        if (button.textContent === correctAnswer) {
+          button.classList.add("correct");
+        }
+      });
+
+      if (selectedAnswer === correctAnswer) {
+        score++;
+        const randomMessage = correctResponses[Math.floor(Math.random() * correctResponses.length)];
+        resultMessage.textContent = randomMessage;
+      } else {
+        selectedButton.classList.add("incorrect");
+        const randomMessage = incorrectResponses[Math.floor(Math.random() * incorrectResponses.length)];
+        resultMessage.textContent = randomMessage;
+      }
+
+      updateScore();
+    }
+
+    function updateScore() {
+      scoreText.textContent = `Score: ${score} / ${jokes.length}`;
+    }
+
+    nextButton.addEventListener("click", function() {
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex >= jokes.length) {
+        promptText.textContent = "Game complete!";
+        answerGrid.innerHTML = "";
+        resultMessage.textContent = `Final score: ${score} out of ${jokes.length}`;
+        nextButton.disabled = true;
+        nextButton.textContent = "All Done";
+        return;
+      }
+
+      loadQuestion();
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
